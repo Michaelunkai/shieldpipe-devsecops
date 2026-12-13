@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>ShieldPipe — DevSecOps מאובטח | מיכאל פדורובסקי</title>
+<meta name="description" content="צינורות CI/CD מאובטחים: סריקות קוד, תלויות, סודות וקונטיינרים, שערי מדיניות, SBOM וחתימת ארטיפקטים. DevSecOps בידי מיכאל פדורובסקי.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090713;--bg2:#100c22;--panel:#14102a;--panel2:#1a1436;--line:#2b2352;--ink:#f2efff;--mut:#b7b0d8;--dim:#8d84b8;--vio:#a78bfa;--vio2:#7c3aed;--cy:#22d3ee;--grn:#34d399;--red:#fb7185;--amb:#fbbf24;--wa:#25d366}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,system-ui,sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+h1,h2,h3{font-family:"Frank Ruhl Libre",serif;line-height:1.12;margin:0}
+p{margin:0}a{color:var(--cy)}
+.wrap{max-width:1180px;margin:auto;padding:0 22px}
+.mono{font-family:"IBM Plex Mono",monospace;direction:ltr;unicode-bidi:embed}
+button{font-family:inherit;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px;border-radius:6px}
+/* hero */
+.hero{position:relative;padding:64px 0 54px;background:
+ radial-gradient(700px 380px at 85% -5%,rgba(124,58,237,.38),transparent 65%),
+ radial-gradient(620px 340px at 5% 15%,rgba(34,211,238,.16),transparent 65%),
+ linear-gradient(180deg,#120d2b,var(--bg))}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(167,139,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.07) 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.hero .wrap{position:relative}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:44px}
+.brand .mark{width:46px;height:46px;border:1px solid var(--line);border-radius:13px;background:var(--panel);display:grid;place-items:center}
+.brand b{font-size:1.15rem;letter-spacing:.2px}.brand span{display:block;color:var(--dim);font-size:.82rem;line-height:1.2}
+.eyebrow{color:var(--cy);font-weight:800;font-size:.92rem;margin-bottom:14px}
+h1{font-size:clamp(2.5rem,6.2vw,4.6rem);font-weight:900;max-width:14ch}
+h1 em{font-style:normal;color:var(--vio)}
+h1 .c{color:var(--cy)}
+.lede{color:var(--mut);font-size:clamp(1.05rem,2vw,1.25rem);max-width:62ch;margin:22px 0 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 24px;border-radius:14px;font-weight:800;text-decoration:none;font-size:1.02rem;border:1px solid transparent}
+.btn-wa{background:var(--wa);color:#06280f}
+.btn-ghost{background:rgba(20,16,42,.8);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--vio)}
+.hero-facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:36px;color:var(--dim);font-size:.95rem}
+.hero-facts b{color:var(--ink)}
+/* demo */
+section{padding:72px 0}
+.sec-head{max-width:720px;margin-bottom:36px}
+.sec-head h2{font-size:clamp(1.9rem,4vw,2.9rem);font-weight:900;margin-bottom:12px}
+.sec-head p{color:var(--mut);font-size:1.08rem}
+.tag{display:inline-block;background:rgba(251,191,36,.12);color:var(--amb);border:1px solid rgba(251,191,36,.4);border-radius:999px;padding:3px 14px;font-size:.85rem;font-weight:800;margin-bottom:14px}
+.console{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.con-top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+.con-title{display:flex;gap:12px;align-items:center}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#3b3168}.dots i:first-child{background:var(--red)}.dots i:nth-child(2){background:var(--amb)}.dots i:nth-child(3){background:var(--grn)}
+.con-title .mono{color:var(--mut);font-size:.9rem}
+.status{font-weight:800;border-radius:999px;padding:6px 16px;font-size:.92rem;border:1px solid var(--line);color:var(--mut)}
+.status.ok{color:var(--grn);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.status.bad{color:var(--red);border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.12)}
+.status.run{color:var(--cy);border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.1)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.ctl{border:1px solid var(--line);background:#0e0a20;color:var(--ink);border-radius:12px;padding:9px 18px;font-weight:800;font-size:.95rem}
+.ctl:hover:not(:disabled){border-color:var(--vio)}
+.ctl:disabled{opacity:.38;cursor:not-allowed}
+.ctl.primary{background:var(--vio2);border-color:var(--vio2);color:#fff}
+.ctl.danger{color:var(--red);border-color:rgba(251,113,133,.45)}
+.ctl.fix{color:#06280f;background:var(--grn);border-color:var(--grn)}
+.bar{height:8px;background:#0e0a20;border-radius:99px;overflow:hidden;margin-bottom:24px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--vio));border-radius:99px;transition:width .45s ease}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stage{position:relative;background:#0e0a20;border:1px solid var(--line);border-radius:16px;padding:16px 14px;min-height:118px;transition:border-color .3s,background .3s}
+.stage .num{position:absolute;inset-inline-end:12px;top:10px;color:#4a3f7d;font-family:"IBM Plex Mono",monospace;font-size:.78rem}
+.stage .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);color:var(--vio);margin-bottom:10px}
+.stage h3{font-family:Assistant,sans-serif;font-size:.98rem;font-weight:800;line-height:1.3}
+.stage small{color:var(--dim);display:block;font-size:.8rem;line-height:1.35;margin-top:3px}
+.stage .st{margin-top:9px;font-size:.82rem;font-weight:800;color:var(--dim)}
+.stage.active{border-color:var(--cy);background:#0c1626}
+.stage.active .st{color:var(--cy)}
+.stage.active .ic{color:var(--cy);animation:pulse 1s infinite}
+.stage.pass{border-color:rgba(52,211,153,.45)}.stage.pass .st{color:var(--grn)}.stage.pass .ic{color:var(--grn)}
+.stage.fail{border-color:var(--red);background:#220d1c}.stage.fail .st{color:var(--red)}.stage.fail .ic{color:var(--red)}
+.stage.warn{border-color:rgba(251,191,36,.6)}.stage.warn .st{color:var(--amb)}.stage.warn .ic{color:var(--amb)}
+.stage.skip{opacity:.45}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.demo-grid{display:grid;grid-template-columns:1.25fr 1fr .85fr;gap:14px}
+.box{background:#0e0a20;border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h3{font-family:Assistant,sans-serif;font-size:1rem;font-weight:800;margin-bottom:14px}
+.sev{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.sev div{text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 2px}
+.sev b{display:block;font-size:1.45rem;line-height:1.1;font-family:"IBM Plex Mono",monospace}
+.sev span{font-size:.74rem;color:var(--dim);font-weight:700}
+.sev .s-c b{color:var(--red)}.sev .s-h b{color:#fb923c}.sev .s-m b{color:var(--amb)}.sev .s-l b{color:var(--cy)}
+#findings{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+#findings li{border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:.9rem;color:var(--mut)}
+#findings li b{color:var(--ink)}
+#findings .pill{display:inline-block;font-size:.72rem;font-weight:800;border-radius:99px;padding:1px 10px;margin-inline-end:7px}
+.pill.crit{background:rgba(251,113,133,.18);color:var(--red)}.pill.med{background:rgba(251,191,36,.15);color:var(--amb)}.pill.low{background:rgba(34,211,238,.13);color:var(--cy)}.pill.okp{background:rgba(52,211,153,.14);color:var(--grn)}
+.term{direction:ltr;text-align:left;font-family:"IBM Plex Mono",monospace;font-size:.78rem;line-height:1.75;color:#a5f3c8;height:238px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.term .t-dim{color:#6f639e}.term .t-red{color:var(--red)}.term .t-cy{color:var(--cy)}.term .t-amb{color:var(--amb)}
+.gauge-wrap{text-align:center}
+.gauge{position:relative;width:148px;margin:2px auto 6px}
+.gauge .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .val b{font-size:2.1rem;line-height:1;font-family:"IBM Plex Mono",monospace}
+.gauge .val span{font-size:.72rem;color:var(--dim);font-weight:700}
+#gaugeArc{transition:stroke-dashoffset .7s ease,stroke .3s}
+.sbom{font-size:.88rem;color:var(--mut);display:grid;gap:7px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px;text-align:start}
+.sbom div{display:flex;justify-content:space-between;gap:10px}
+.sbom b{color:var(--ink)}
+.note{color:var(--dim);font-size:.88rem;margin-top:16px}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card .ic{width:42px;height:42px;border-radius:12px;background:rgba(124,58,237,.18);color:var(--vio);display:grid;place-items:center;margin-bottom:14px}
+.card h3{font-size:1.18rem;margin-bottom:8px}
+.card p{color:var(--mut);font-size:.94rem}
+.card .mono{color:var(--cy);font-size:.76rem;display:block;margin-top:12px}
+/* compare */
+.vs{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:14px;align-items:stretch}
+.vs .col{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--bg2)}
+.vs .col.win{background:linear-gradient(180deg,#1d1445,#140e33);border-color:var(--vio2)}
+.vs h3{font-size:1.35rem;margin-bottom:6px}
+.vs .sub{color:var(--dim);font-size:.92rem;margin-bottom:18px}
+.vs ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:var(--mut);font-size:.96rem}
+.vs li{display:flex;gap:10px}.vs li svg{flex:none;margin-top:5px}
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--vio);background:linear-gradient(180deg,#201650,#150f33)}
+.plan .flag{align-self:flex-start;background:var(--vio2);color:#fff;font-size:.8rem;font-weight:800;border-radius:999px;padding:3px 14px;margin-bottom:14px}
+.plan h3{font-size:1.45rem}
+.price{font-family:"Frank Ruhl Libre",serif;font-size:2.2rem;font-weight:900;margin:14px 0 2px}
+.price small{font-size:.95rem;color:var(--dim);font-family:Assistant,sans-serif;font-weight:600}
+.plan ul{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:11px;color:var(--mut);font-size:.96rem;flex:1}
+.plan li{display:flex;gap:10px}.plan li svg{flex:none;margin-top:5px}
+.plan .btn{justify-content:center}
+/* process faq */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{border-top:2px solid var(--vio2);padding-top:18px}
+.step .n{font-family:"IBM Plex Mono",monospace;color:var(--cy);font-weight:600}
+.step h3{font-size:1.2rem;margin:8px 0}
+.step p{color:var(--mut);font-size:.94rem}
+details{border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;padding:18px 22px;min-height:52px;font-size:1.02rem}
+details p{padding:0 22px 20px;color:var(--mut)}
+.final{background:radial-gradient(600px 300px at 50% 0%,rgba(124,58,237,.35),transparent 70%),var(--bg2);border-block:1px solid var(--line);text-align:center}
+.final h2{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:900;max-width:20ch;margin:0 auto 16px}
+.final p{color:var(--mut);max-width:56ch;margin:0 auto 28px}
+.final .ctas{justify-content:center}
+footer{padding:38px 0 46px;color:var(--dim);font-size:.92rem}
+.foot{display:flex;flex-wrap:wrap;gap:14px 34px;justify-content:space-between;align-items:center}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+.foot a{color:var(--mut);text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+.foot a:hover{color:var(--cy)}
+@media(max-width:980px){.stages{grid-template-columns:repeat(2,1fr)}.demo-grid{grid-template-columns:1fr 1fr}.svc{grid-template-columns:repeat(2,1fr)}.vs,.plans{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){section{padding:52px 0}.console{padding:18px 14px}.demo-grid{grid-template-columns:1fr}.svc{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.hero{padding-top:38px}.term{height:190px}.btn{width:100%;justify-content:center}.plan .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.5 12h2l1.2-2.4 1.6 4 1-1.6h1.2" stroke="#22d3ee"/></svg></span>
+    <div><b>ShieldPipe</b><span>DevSecOps · מיכאל פדורובסקי</span></div>
+  </div>
+  <p class="eyebrow">אבטחה בתוך הצינור, לא אחרי הפריסה</p>
+  <h1>לשחרר מהר. <em>לשחרר</em> <span class="c">בטוח.</span> בלי לבחור.</h1>
+  <p class="lede">אני בונה צינורות <span class="mono">CI/CD</span> שבהם כל קומיט עובר סריקת קוד, תלויות, סודות וקונטיינרים — ושער מדיניות אחד שעוצר גרסה פגיעה לפני שהיא מגיעה ללקוחות שלכם. עם <span class="mono">SBOM</span>, חתימת ארטיפקטים והוכחת מקור לכל שחרור.</p>
+  <div class="ctas">
+    <a class="btn btn-ghost" href="#demo">צפה בהדגמה חיה
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    <a class="btn btn-wa" href="https://wa.me/972547632418?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%99%D7%97%D7%AA%20%D7%99%D7%99%D7%A2%D7%95%D7%A5%20%D7%97%D7%99%D7%A0%D7%9D%20%D7%A2%D7%9C%20DevSecOps%20%D7%95%D7%90%D7%91%D7%98%D7%97%D7%AA%20%D7%94%D7%A6%D7%99%D7%A0%D7%95%D7%A8%20%D7%A9%D7%9C%D7%A0%D7%95" target="_blank" rel="noopener">שיחת ייעוץ חינם בוואטסאפ</a>
+  </div>
+  <div class="hero-facts">
+    <span><b>8 שלבים מאובטחים</b> בכל שחרור</span>
+    <span><b>סקירה ראשונה חינם</b> של הצינור הקיים</span>
+    <span>מיכאל פדורובסקי · <b>System Administrator / DevOps</b></span>
+  </div>
+</div></header>
+
+<section id="demo"><div class="wrap">
+  <div class="sec-head">
+    <span class="tag">הדגמה להמחשה · סימולציה אינטראקטיבית</span>
+    <h2>נסו לשבור את הצינור. הוא לא ייתן לכם.</h2>
+    <p>זהו מודל המחשה של צינור מאובטח — לא נתוני לקוח אמיתי. הזריקו חולשה או סוד שדלף, וראו את שער המדיניות עוצר את השחרור. אחר כך תקנו, והצינור חוזר לירוק.</p>
+  </div>
+
+  <div class="console">
+    <div class="con-top">
+      <div class="con-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mono">shieldpipe / main · build #<span id="buildNo">482</span></span></div>
+      <span class="status ok" id="status" role="status" aria-live="polite">השחרור עבר · חתום ומאושר</span>
+    </div>
+
+    <div class="controls">
+      <button class="ctl primary" id="btnRun" type="button">הפעל צינור</button>
+      <button class="ctl danger" id="btnVuln" type="button">הזרק חולשה בתלות</button>
+      <button class="ctl danger" id="btnSecret" type="button">הזרק מפתח API שדלף</button>
+      <button class="ctl fix" id="btnFix" type="button" disabled>תקן והרץ שוב</button>
+      <button class="ctl" id="btnPause" type="button" disabled>השהה</button>
+      <button class="ctl" id="btnSpeed" type="button" aria-label="מהירות הדגמה">מהירות ×1</button>
+    </div>
+
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <div class="stages" id="stages"></div>
+
+    <div class="demo-grid">
+      <div class="box">
+        <h3>ממצאי אבטחה</h3>
+        <div class="sev">
+          <div class="s-c"><b id="sevC">0</b><span>קריטי</span></div>
+          <div class="s-h"><b id="sevH">0</b><span>גבוה</span></div>
+          <div class="s-m"><b id="sevM">1</b><span>בינוני</span></div>
+          <div class="s-l"><b id="sevL">3</b><span>נמוך</span></div>
+        </div>
+        <ul id="findings"></ul>
+      </div>
+      <div class="box">
+        <h3>יומן הצינור</h3>
+        <div class="term" id="term" aria-hidden="true"></div>
+      </div>
+      <div class="box gauge-wrap">
+        <h3>מצב ציות ואבטחה</h3>
+        <div class="gauge">
+          <svg width="148" height="148" viewBox="0 0 148 148" aria-hidden="true">
+            <circle cx="74" cy="74" r="62" fill="none" stroke="#241c4d" stroke-width="12"/>
+            <circle id="gaugeArc" cx="74" cy="74" r="62" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="23" transform="rotate(-90 74 74)"/>
+          </svg>
+          <div class="val"><b id="gaugeVal">94</b><span>מתוך 100</span></div>
+        </div>
+        <div class="sbom">
+          <div><span>רכיבים ב־<span class="mono">SBOM</span></span><b class="mono" id="sbomN">147</b></div>
+          <div><span>חתימת ארטיפקט</span><b id="sbomSign">חתום</b></div>
+          <div><span>הוכחת מקור</span><b id="sbomProv">מאומתת</b></div>
+          <div><span>שער מדיניות</span><b id="sbomGate">עבר</b></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">הסימולציה רצה כולה בדפדפן שלכם, עם נתוני המחשה בלבד. בצינור אמיתי אותם שערים מחוברים לריפו, לרישום הקונטיינרים ולענן שלכם — והמדיניות נקבעת יחד איתכם.</p>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <div class="sec-head"><h2>מה אני בונה בשבילכם</h2>
+  <p>לא עוד כלי שמייצר דוחות שאף אחד לא קורא. מערכת אחת, מחוברת, שעוצרת את מה שחשוב ונותנת לצוות לעבוד.</p></div>
+  <div class="svc" id="svc"></div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <div class="sec-head"><h2>הבחירה המדומה: מהירות או אבטחה</h2>
+  <p>צוותים נופלים לאחד משני הקצוות. צינור מאובטח טוב נבנה כדי שלא תצטרכו לבחור.</p></div>
+  <div class="vs">
+    <div class="col"><h3>רק מהר</h3><p class="sub">משחררים בלי לבדוק</p><ul id="vsFast"></ul></div>
+    <div class="col"><h3>רק בטוח</h3><p class="sub">בודקים ידנית, מאוחר מדי</p><ul id="vsSlow"></ul></div>
+    <div class="col win"><h3>ShieldPipe: שניהם</h3><p class="sub">בדיקות אוטומטיות בתוך הזרימה</p><ul id="vsWin"></ul></div>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <div class="sec-head"><h2>חבילות ומחירים</h2>
+  <p>מחירי פתיחה שקופים. ההיקף המדויק נסגר אחרי הסקירה החינמית — בלי הפתעות באמצע.</p></div>
+  <div class="plans">
+    <article class="plan">
+      <h3>סקירת אבטחת צינור</h3>
+      <p class="price">חינם</p><p style="color:var(--dim);font-size:.92rem">נקודת ההתחלה, בלי התחייבות</p>
+      <ul>
+        <li data-ck>מיפוי הצינור הקיים: ריפו, בנייה, פריסה</li>
+        <li data-ck>איתור סודות חשופים ותלויות פגיעות בולטות</li>
+        <li data-ck>רשימת פערים לפי סדר עדיפות וסיכון</li>
+        <li data-ck>המלצה כנה: מה דחוף, מה יכול לחכות</li>
+      </ul>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/972547632418?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A1%D7%A7%D7%99%D7%A8%D7%AA%20%D7%90%D7%91%D7%98%D7%97%D7%AA%20%D7%A6%D7%99%D7%A0%D7%95%D7%A8%20%D7%97%D7%99%D7%A0%D7%9D">בקשו סקירה חינם</a>
+    </article>
+    <article class="plan hot">
+      <span class="flag">הטמעה מלאה</span>
+      <h3>פרויקט הטמעה</h3>
+      <p class="price">מ־₪4,500 <small>לפרויקט</small></p><p style="color:var(--dim);font-size:.92rem">צינור מאובטח מקצה לקצה</p>
+      <ul>
+        <li data-ck>סריקות קוד, תלויות, סודות וקונטיינרים בכל קומיט</li>
+        <li data-ck>שערי מדיניות כקוד, מכוילים לצוות שלכם</li>
+        <li data-ck><span><span class="mono">SBOM</span> וחתימת ארטיפקטים לכל שחרור</span></li>
+        <li data-ck>הקשחת תשתית כקוד והרשאות ענן</li>
+        <li data-ck>תיעוד והדרכת צוות, כדי שזה יישאר שלכם</li>
+      </ul>
+      <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/972547632418?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%9E%D7%A2%D7%A0%D7%99%D7%99%D7%9F%20%D7%91%D7%A4%D7%A8%D7%95%D7%99%D7%A7%D7%98%20%D7%94%D7%98%D7%9E%D7%A2%D7%AA%20DevSecOps">דברו איתי על הפרויקט</a>
+    </article>
+    <article class="plan">
+      <h3>ליווי DevSecOps חודשי</h3>
+      <p class="price">₪2,000–5,000 <small>לחודש</small></p><p style="color:var(--dim);font-size:.92rem">לפי גודל הצוות והצינור</p>
+      <ul>
+        <li data-ck>טיפול שוטף בממצאים ועדכוני תלויות</li>
+        <li data-ck>כוונון שערים ומדיניות כשהמוצר גדל</li>
+        <li data-ck>מוכנות לביקורות ודרישות לקוחות</li>
+        <li data-ck>כתובת אחת אחראית, בזמינות גבוהה</li>
+      </ul>
+      <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/972547632418?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%9E%D7%A2%D7%A0%D7%99%D7%99%D7%9F%20%D7%91%D7%9C%D7%99%D7%95%D7%95%D7%99%20DevSecOps%20%D7%97%D7%95%D7%93%D7%A9%D7%99">בדקו התאמה לליווי</a>
+    </article>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <div class="sec-head"><h2>איך זה עובד</h2></div>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><h3>סקירה חינם</h3><p>עוברים יחד על הריפו והצינור. אתם מקבלים תמונת מצב כנה ורשימת פערים מדורגת.</p></div>
+    <div class="step"><span class="n">02</span><h3>שערים במצב דיווח</h3><p>הסריקות נכנסות לצינור בלי לחסום אף אחד. רואים ממצאים אמיתיים ומכוילים רעש.</p></div>
+    <div class="step"><span class="n">03</span><h3>אכיפה מדורגת</h3><p>קריטי וסודות נחסמים קודם. השאר מצטרף בקצב שהצוות יכול לספוג, בלי לעצור שחרורים.</p></div>
+    <div class="step"><span class="n">04</span><h3>חתימה וציות</h3><p><span class="mono">SBOM</span>, חתימות והוכחות מקור לכל שחרור — מוכנים ללקוח או למבקר שישאל.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap" >
+  <div class="sec-head"><h2>שאלות נפוצות</h2></div>
+  <div style="max-width:820px">
+    <details><summary>זה יאט את הצוות שלנו?</summary><p>סריקות רצות במקביל לבנייה ולבדיקות, ורובן מסיימות תוך דקות ספורות. מתחילים במצב דיווח בלבד ומכוילים את השערים כך שרק ממצאים אמיתיים וחמורים עוצרים שחרור. המטרה היא פחות הפתעות בייצור, לא יותר בירוקרטיה.</p></details>
+    <details><summary>עם אילו פלטפורמות אתה עובד?</summary><p>העקרונות זהים בכל מקום: <span class="mono">GitHub Actions, GitLab CI, Azure DevOps, Jenkins</span>, קונטיינרים ו־<span class="mono">Kubernetes</span>, ועננים מרכזיים. בסקירה החינמית נבדוק מה יש לכם ונבנה עליו, בלי להחליף כלים סתם.</p></details>
+    <details><summary>אנחנו צוות קטן. זה לא מוגזם בשבילנו?</summary><p>דווקא צוותים קטנים לא יכולים להרשות לעצמם דליפת סוד או תלות פגיעה בייצור. מתחילים מהשערים שנותנים הכי הרבה הגנה לכל שקל — סודות, תלויות וקונטיינרים — ומרחיבים רק כשיש צורך אמיתי או דרישת לקוח.</p></details>
+    <details><summary>לקוח דורש מאיתנו SBOM או מוכנות לביקורת. תוכל לעזור?</summary><p>כן. זה בדיוק אחד המניעים הנפוצים לפרויקט כזה: <span class="mono">SBOM</span> עדכני לכל שחרור, חתימת ארטיפקטים, מדיניות מתועדת וראיות מסודרות — במקום להרכיב הכול ידנית לפני כל ביקורת.</p></details>
+    <details><summary>מה קורה אחרי ההטמעה?</summary><p>הצינור, המדיניות והתיעוד נשארים שלכם לגמרי. אפשר להמשיך לבד, או לקחת ליווי חודשי לטיפול בממצאים, עדכונים וכוונון שוטף. בלי כבילה ובלי קופסה שחורה.</p></details>
+  </div>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2>השחרור הבא שלכם יכול להיות גם מהיר וגם מוכח.</h2>
+  <p>שלחו הודעה, ונתחיל בסקירת אבטחת צינור חינם. תצאו ממנה עם רשימת פערים ברורה — בין אם נמשיך יחד ובין אם לא.</p>
+  <div class="ctas">
+    <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/972547632418?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A1%D7%A7%D7%99%D7%A8%D7%AA%20%D7%90%D7%91%D7%98%D7%97%D7%AA%20%D7%A6%D7%99%D7%A0%D7%95%D7%A8%20%D7%97%D7%99%D7%A0%D7%9D">סקירה חינם בוואטסאפ · 054-763-2418</a>
+    <a class="btn btn-ghost" href="#demo">חזרה להדגמה</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap foot">
+  <div><b style="color:var(--ink)">ShieldPipe</b> · מיכאל פדורובסקי — System Administrator / DevOps ואוטומציה</div>
+  <nav>
+    <a href="https://muse.ai/s/michael-fedorovsky-it-services-xaxh83a5xq3xaxhs/XLgbxwc9JKVgCbw125n8IpfXABGg7qLVxBjzwE5H1yw" target="_blank" rel="noopener">האתר הראשי</a>
+    <a href="https://muse.ai/s/magen-cyber-readiness-kr83dxtxmxqxpxbxi/Q67N3DqwNu1KdORQwf-Pbb_M9C_csdEGSI7v0ZFM_V4" target="_blank" rel="noopener">מגן — מרכז שליטה</a>
+    <a href="https://wa.me/972547632418" target="_blank" rel="noopener">וואטסאפ 054-763-2418</a>
+  </nav>
+</div></footer>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var ICONS={
+ commit:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3.5-9 5"/>',
+ sast:'<path d="M8 6l-4 6 4 6M16 6l4 6-4 6"/>',
+ sca:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+ key:'<circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5L20 3M16 7l3 3M13.5 9.5l2 2"/>',
+ box:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M8 7v12M16 7v12"/>',
+ gate:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+ sign:'<path d="M4 20c4-1 5-8 8-8 2 0 1 5 3 5 1.6 0 3-3 5-4"/><path d="M4 21h16"/>',
+ rocket:'<path d="M12 15c5-3 7-8 7-12-4 0-9 2-12 7l-3 1 2 2-1 3 3-1 2 2 1-3z"/><circle cx="14.5" cy="9.5" r="1.6"/>',
+ cloud:'<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.5 1.5A3.5 3.5 0 007 18z"/>',
+ iac:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/>',
+ policy:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12l2 2 4-4"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function icon(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>'}
+
+var STAGES=[
+ {id:'commit',ic:'commit',t:'קומיט ובנייה',d:'קוד נכנס, תלויות ננעלות'},
+ {id:'sast',ic:'sast',t:'סריקת קוד SAST',d:'דפוסי חולשה בקוד שלכם'},
+ {id:'sca',ic:'sca',t:'תלויות SCA',d:'חולשות ידועות בחבילות'},
+ {id:'secrets',ic:'key',t:'איתור סודות',d:'מפתחות וסיסמאות בריפו'},
+ {id:'container',ic:'box',t:'סריקת קונטיינר',d:'תמונת בסיס ושכבות'},
+ {id:'policy',ic:'gate',t:'שער מדיניות',d:'ההחלטה: עובר או נעצר'},
+ {id:'sign',ic:'sign',t:'חתימה ו־SBOM',d:'ארטיפקט חתום ומתועד'},
+ {id:'deploy',ic:'rocket',t:'פריסה',d:'רק מה שעבר את כל השערים'}
+];
+$('stages').innerHTML=STAGES.map(function(s,i){
+ return '<div class="stage pass" id="st-'+s.id+'"><span class="num">0'+(i+1)+'</span><span class="ic">'+icon(s.ic)+'</span><h3>'+s.t+'</h3><small>'+s.d+'</small><div class="st">עבר</div></div>';
+}).join('');
+
+var SERVICES=[
+ ['gate','CI/CD מאובטח','צינורות בנייה ופריסה עם הרשאות מינימליות, סביבות מבודדות ואישורים במקומות הנכונים.','least-privilege · OIDC'],
+ ['sast','סריקות SAST ו־SCA','קוד ותלויות נסרקים בכל קומיט, עם כוונון שמסנן רעש ומשאיר ממצאים שאפשר לתקן.','SAST · SCA · Dependabot'],
+ ['key','סודות תחת שליטה','איתור מפתחות שדלפו, מעבר לכספת סודות, ורוטציה בלי להשבית את המערכת.','secret scanning · vault'],
+ ['box','קונטיינרים ו־Kubernetes','תמונות בסיס רזות, סריקת שכבות, ומדיניות קבלה שלא נותנת לפגיע להיכנס לקלאסטר.','image scan · admission'],
+ ['iac','תשתית כקוד','סריקת Terraform ומניפסטים לפני שהגדרה שגויה הופכת לדלת פתוחה בענן.','IaC scanning'],
+ ['sca','שרשרת אספקה ו־SBOM','רשימת רכיבים חיה, חתימת ארטיפקטים והוכחת מקור לכל שחרור שיוצא.','SBOM · signing · provenance'],
+ ['policy','מדיניות כקוד','הכללים שלכם, בקוד גרסאי וניתן לביקורת — לא בראש של אדם אחד.','policy as code'],
+ ['cloud','מצב אבטחת ענן וציות','מיפוי הרשאות וחשיפות, ומוכנות מסודרת לביקורות ודרישות לקוחות.','posture · compliance']
+];
+$('svc').innerHTML=SERVICES.map(function(s){
+ return '<article class="card"><span class="ic">'+icon(s[0],22)+'</span><h3>'+s[1]+'</h3><p>'+s[2]+'</p><span class="mono">'+s[3]+'</span></article>';
+}).join('');
+
+function liList(id,items,color,path){
+ $(id).innerHTML=items.map(function(t){
+  return '<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg><span>'+t+'</span></li>';
+ }).join('');
+}
+liList('vsFast',['תלות פגיעה מגיעה לייצור בלי שאף אחד ידע','מפתח API בקוד נשאר בהיסטוריית הריפו','לקוח שואל על אבטחה — ואין תשובה מסודרת'],'#fb7185','M6 6l12 12M18 6L6 18');
+liList('vsSlow',['סקירה ידנית לפני שחרור עוצרת את הצוות','ממצאים מתגלים מאוחר, כשהתיקון יקר','דוחות ארוכים שאף אחד לא מספיק לקרוא'],'#fbbf24','M6 6l12 12M18 6L6 18');
+liList('vsWin',['בדיקות אוטומטיות רצות במקביל לבנייה','רק קריטי וסודות עוצרים שחרור — השאר מדווח','כל גרסה יוצאת חתומה, עם SBOM והוכחת מקור','הצוות מתקן מוקדם, כשהתיקון עוד קטן'],'#34d399','M5 12.5l4.5 4.5L19 7.5');
+document.querySelectorAll('[data-ck]').forEach(function(li){
+ li.insertAdjacentHTML('afterbegin','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+});
+
+/* ---- demo engine ---- */
+var fault=null,running=false,paused=false,speed=1,build=482;
+var CLEAN_FINDINGS=[
+ {p:'med',pl:'בינוני',h:'<b>תלות אחת</b> בגרסה ישנה — שדרוג מתוזמן, לא חוסם שחרור.'},
+ {p:'low',pl:'נמוך',h:'<b>3 הערות קוד</b> להקשחה נרשמו כמשימות לצוות.'},
+ {p:'okp',pl:'תקין',h:'<b>אין סודות חשופים</b> ואין חולשות קריטיות או גבוהות.'}
+];
+function renderFindings(list){
+ $('findings').innerHTML=list.map(function(f){return '<li><span class="pill '+f.p+'">'+f.pl+'</span>'+f.h+'</li>'}).join('');
+}
+function sev(c,h,m,l){$('sevC').textContent=c;$('sevH').textContent=h;$('sevM').textContent=m;$('sevL').textContent=l}
+function gauge(v){
+ $('gaugeVal').textContent=v;
+ var arc=$('gaugeArc');
+ arc.style.strokeDashoffset=(389.6*(1-v/100)).toFixed(1);
+ arc.style.stroke=v>=85?'#34d399':(v>=65?'#fbbf24':'#fb7185');
+}
+function log(txt,cls){
+ var t=$('term'),d=document.createElement('div');
+ if(cls)d.className=cls; d.textContent=txt; t.appendChild(d);
+ while(t.children.length>11)t.removeChild(t.firstChild);
+}
+function setStatus(txt,cls){var s=$('status');s.textContent=txt;s.className='status '+(cls||'')}
+function setStage(id,cls,label){
+ var el=$('st-'+id); el.className='stage'+(cls?' '+cls:'');
+ el.querySelector('.st').textContent=label;
+}
+function sbom(sign,prov,gate){$('sbomSign').textContent=sign;$('sbomProv').textContent=prov;$('sbomGate').textContent=gate}
+function wait(ms){
+ return new Promise(function(res){
+  var left=ms/speed;
+  (function tick(){
+    if(paused){setTimeout(tick,120);return}
+    if(left<=0){res();return}
+    var step=Math.min(left,90); left-=step; setTimeout(tick,step);
+  })();
+ });
+}
+function lock(on){
+ ['btnRun','btnVuln','btnSecret'].forEach(function(id){$(id).disabled=on});
+ $('btnPause').disabled=!on;
+ if(on)$('btnFix').disabled=true;
+}
+
+async function run(f){
+ if(running)return;
+ running=true; paused=false; fault=f; build++;
+ $('buildNo').textContent=build; $('btnPause').textContent='השהה';
+ lock(true); $('term').innerHTML='';
+ STAGES.forEach(function(s){setStage(s.id,'','ממתין')});
+ sev(0,0,0,0); renderFindings([{p:'low',pl:'רץ',h:'הסריקות מתחילות…'}]);
+ sbom('ממתין','ממתינה','ממתין'); gauge(88);
+ setStatus('הצינור רץ…','run'); $('prog').style.width='4%';
+ log('$ shieldpipe run --branch main --build '+build,'t-cy');
+
+ var plan=[
+  ['commit',function(){log('[commit]  a3f9c1e  "release candidate" · deps locked');return['pass','עבר']}],
+  ['sast',function(){sev(0,0,0,3);log('[sast]    0 critical · 0 high · 3 low (filed as tasks)');return['pass','עבר']}],
+  ['sca',function(){
+     if(fault==='vuln'){sev(1,2,1,3);log('[sca]     CRITICAL known vulnerability in a locked dependency','t-red');
+       renderFindings([
+        {p:'crit',pl:'קריטי',h:'<b>חולשה ידועה וחמורה</b> בתלות נעולה — גרסה מתוקנת זמינה.'},
+        {p:'med',pl:'בינוני',h:'<b>תלות אחת</b> בגרסה ישנה — שדרוג מתוזמן.'},
+        {p:'low',pl:'נמוך',h:'<b>3 הערות קוד</b> להקשחה נרשמו כמשימות.'}]);
+       gauge(61); return['warn','נמצא קריטי']}
+     sev(0,0,1,3);log('[sca]     147 components · 0 critical · 1 medium');return['pass','עבר']}],
+  ['secrets',function(){
+     if(fault==='secret'){sev(1,0,1,3);log('[secrets] API key detected in config file (redacted)','t-red');
+       renderFindings([
+        {p:'crit',pl:'קריטי',h:'<b>מפתח API</b> נמצא בקובץ הגדרות בריפו — נדרשות הסרה ורוטציה.'},
+        {p:'med',pl:'בינוני',h:'<b>תלות אחת</b> בגרסה ישנה — שדרוג מתוזמן.'},
+        {p:'low',pl:'נמוך',h:'<b>3 הערות קוד</b> להקשחה נרשמו כמשימות.'}]);
+       gauge(54); return['warn','סוד חשוף']}
+     log('[secrets] no exposed keys or passwords');return['pass','עבר']}],
+  ['container',function(){log('[image]   base image current · layers clean');return['pass','עבר']}],
+  ['policy',function(){
+     if(fault){log('[policy]  BLOCKED — critical finding above threshold','t-red');
+       log('[policy]  release stopped before signing and deploy','t-amb');
+       return['fail','השחרור נחסם']}
+     log('[policy]  all gates within policy thresholds');return['pass','עבר']}]
+ ];
+
+ for(var i=0;i<plan.length;i++){
+   var id=plan[i][0];
+   setStage(id,'active','רץ עכשיו…');
+   $('prog').style.width=Math.round((i+0.5)/8*100)+'%';
+   await wait(720);
+   var r=plan[i][1](); setStage(id,r[0],r[1]);
+   $('prog').style.width=Math.round((i+1)/8*100)+'%';
+ }
+
+ if(fault){
+   setStage('sign','skip','דולג — נחסם'); setStage('deploy','skip','לא נפרס');
+   sbom('לא נחתם','—','חסם את השחרור');
+   setStatus(fault==='vuln'?'נחסם: חולשה קריטית בתלות':'נחסם: סוד חשוף בריפו','bad');
+   log('✗ pipeline failed safely — nothing reached production','t-red');
+   running=false; lock(false); $('btnFix').disabled=false;
+   return;
+ }
+ var rest=[
+  ['sign',function(){log('[sbom]    147 components · artifact signed · provenance recorded','t-cy');sbom('חתום','מאומתת','עבר');return['pass','חתום']}],
+  ['deploy',function(){log('[deploy]  verified artifact promoted to production');return['pass','נפרס']}]
+ ];
+ for(var j=0;j<rest.length;j++){
+   setStage(rest[j][0],'active','רץ עכשיו…');
+   await wait(720);
+   var r2=rest[j][1](); setStage(rest[j][0],r2[0],r2[1]);
+   $('prog').style.width=Math.round((7+j)/8*100)+'%';
+ }
+ $('prog').style.width='100%';
+ renderFindings(CLEAN_FINDINGS); gauge(94);
+ setStatus('השחרור עבר · חתום ומאושר','ok');
+ log('✓ release green — signed, documented, deployed');
+ running=false; lock(false); $('btnFix').disabled=true;
+}
+
+$('btnRun').onclick=function(){run(null)};
+$('btnVuln').onclick=function(){run('vuln')};
+$('btnSecret').onclick=function(){run('secret')};
+$('btnFix').onclick=async function(){
+ if(running||!fault)return;
+ var was=fault; $('btnFix').disabled=true;
+ log(was==='vuln'?'[fix]     dependency upgraded to patched version':'[fix]     key removed, rotated, moved to vault','t-cy');
+ setStatus(was==='vuln'?'התלות שודרגה — מריץ מחדש…':'הסוד הוסר והוחלף — מריץ מחדש…','run');
+ await wait(650);
+ fault=null; run(null);
+};
+$('btnPause').onclick=function(){
+ paused=!paused;
+ $('btnPause').textContent=paused?'המשך':'השהה';
+ if(running)setStatus(paused?'ההדגמה מושהית':'הצינור רץ…','run');
+};
+$('btnSpeed').onclick=function(){
+ speed=speed===1?2:1;
+ $('btnSpeed').textContent='מהירות ×'+speed;
+};
+
+/* initial completed state */
+renderFindings(CLEAN_FINDINGS); gauge(94);
+['$ shieldpipe run --branch main --build 482',
+ '[commit]  a3f9c1e  "release candidate" · deps locked',
+ '[sast]    0 critical · 0 high · 3 low (filed as tasks)',
+ '[sca]     147 components · 0 critical · 1 medium',
+ '[secrets] no exposed keys or passwords',
+ '[image]   base image current · layers clean',
+ '[policy]  all gates within policy thresholds',
+ '[sbom]    147 components · artifact signed · provenance recorded',
+ '[deploy]  verified artifact promoted to production',
+ '✓ release green — signed, documented, deployed'
+].forEach(function(l,i){log(l,i===0?'t-cy':(i===7?'t-cy':''))});
+</script>
+</body>
+</html>
